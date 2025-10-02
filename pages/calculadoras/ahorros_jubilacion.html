@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Ahorros para la Jubilación</title>
+    <link rel="stylesheet" href="../../css/style.css"> <!-- Ajusta la ruta a tu style.css principal -->
+    <style>
+        /* Estilos específicos para la calculadora */
+        main {
+            padding: 20px;
+            max-width: 700px;
+            margin: 20px auto;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .calculator-form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .calculator-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #34495e;
+        }
+        .calculator-form input[type="number"] {
+            width: calc(100% - 20px);
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+        .calculator-form button {
+            background-color: #009879;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s ease;
+            width: 100%;
+        }
+        .calculator-form button:hover {
+            background-color: #00796b;
+        }
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e8f5e9;
+            border-radius: 8px;
+            border-left: 5px solid #4caf50;
+        }
+        .results h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .results p {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .results p strong {
+            color: #0056b3;
+        }
+        .results #ahorroTotalJubilacion {
+            font-size: 1.5em;
+            color: #00796b;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 600px) {
+            .calculator-form {
+                grid-template-columns: 1fr 1fr;
+            }
+            .calculator-form button {
+                grid-column: span 2; /* Botón ocupa ambas columnas */
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+       
+        <nav>
+            <ul>
+                <li><a href="../../index.html">Inicio</a></li>
+                <li><a href="../inversiones.html">Inversiones</a></li>
+                <li><a href="../presupuestos.html">Presupuestos</a></li>
+                <li><a href="../Calculadoras.html">Calculadora</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Calculadora de Ahorros para la Jubilación</h1>
+
+        <div class="calculator-form">
+            <div>
+                <label for="edadActual">Tu Edad Actual (Años):</label>
+                <input type="number" id="edadActual" value="30" min="18">
+            </div>
+            <div>
+                <label for="edadJubilacion">Edad de Jubilación (Años):</label>
+                <input type="number" id="edadJubilacion" value="65" min="18">
+            </div>
+            <div>
+                <label for="ahorroActual">Ahorro Actual para la Jubilación ($):</label>
+                <input type="number" id="ahorroActual" value="10000" min="0">
+            </div>
+            <div>
+                <label for="aportacionMensual">Aportación Mensual ($):</label>
+                <input type="number" id="aportacionMensual" value="200" min="0">
+            </div>
+            <div>
+                <label for="tasaRetornoAnual">Tasa de Retorno Anual Esperada (%):</label>
+                <input type="number" id="tasaRetornoAnual" value="7" min="0" step="0.1">
+            </div>
+            <button onclick="calcularAhorroJubilacion()">Calcular Ahorro Futuro</button>
+        </div>
+        <a href="https://wise.com/es/currency-converter/usd-to-eur-rate?amount=1">Convertir dolares a otra monedas</a>
+
+        <div class="results">
+            <h3>Resultados:</h3>
+            <p>Con una edad actual de <strong><span id="resEdadActual">30</span></strong> y planeando jubilarte a los <strong><span id="resEdadJubilacion">65</span></strong>, si aportas <strong>US$<span id="resAportacionMensual">200</span></strong> mensualmente y ya tienes <strong>US$<span id="resAhorroActual">10000</span></strong> ahorrados con una tasa de retorno del <strong><span id="resTasaRetornoAnual">7</span>%</strong>, podrías tener:</p>
+            <p id="ahorroTotalJubilacion">US$0.00</p>
+            <p class="detail">Al momento de tu jubilación.</p>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Gestor Finanzas Personales. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        function calcularAhorroJubilacion() {
+            const edadActual = parseInt(document.getElementById('edadActual').value);
+            const edadJubilacion = parseInt(document.getElementById('edadJubilacion').value);
+            const ahorroActual = parseFloat(document.getElementById('ahorroActual').value);
+            const aportacionMensual = parseFloat(document.getElementById('aportacionMensual').value);
+            const tasaRetornoAnual = parseFloat(document.getElementById('tasaRetornoAnual').value) / 100;
+
+            // Validación básica
+            if (isNaN(edadActual) || isNaN(edadJubilacion) || isNaN(ahorroActual) || isNaN(aportacionMensual) || isNaN(tasaRetornoAnual) ||
+                edadActual < 18 || edadJubilacion <= edadActual || ahorroActual < 0 || aportacionMensual < 0 || tasaRetornoAnual < 0) {
+                alert("Por favor, ingresa valores numéricos válidos. La edad de jubilación debe ser mayor que la actual.");
+                return;
+            }
+
+            const anosParaJubilacion = edadJubilacion - edadActual;
+            const mesesParaJubilacion = anosParaJubilacion * 12;
+            const tasaRetornoMensual = tasaRetornoAnual / 12;
+
+            let valorFuturo = ahorroActual;
+
+            // Crecimiento del ahorro inicial con interés compuesto
+            valorFuturo = valorFuturo * Math.pow(1 + tasaRetornoMensual, mesesParaJubilacion);
+
+            // Crecimiento de las aportaciones mensuales (Anualidad Futura)
+            if (tasaRetornoMensual > 0) {
+                valorFuturo += aportacionMensual * ((Math.pow(1 + tasaRetornoMensual, mesesParaJubilacion) - 1) / tasaRetornoMensual);
+            } else { // Si la tasa es 0, solo se suman las aportaciones
+                valorFuturo += aportacionMensual * mesesParaJubilacion;
+            }
+
+            document.getElementById('resEdadActual').innerText = edadActual;
+            document.getElementById('resEdadJubilacion').innerText = edadJubilacion;
+            document.getElementById('resAhorroActual').innerText = ahorroActual.toFixed(2);
+            document.getElementById('resAportacionMensual').innerText = aportacionMensual.toFixed(2);
+            document.getElementById('resTasaRetornoAnual').innerText = (tasaRetornoAnual * 100).toFixed(1);
+            document.getElementById('ahorroTotalJubilacion').innerText = `$${valorFuturo.toFixed(2)}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', calcularAhorroJubilacion);
+    </script>
+</body>
+</html>

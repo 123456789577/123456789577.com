@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Interés Compuesto</title>
+    <link rel="stylesheet" href="../../css/style.css"> <!-- Ajusta la ruta a tu style.css principal -->
+    <style>
+        /* Estilos específicos para la calculadora */
+        main {
+            padding: 20px;
+            max-width: 700px;
+            margin: 20px auto;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .calculator-form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .calculator-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #34495e;
+        }
+        .calculator-form input[type="number"] {
+            width: calc(100% - 20px);
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+        .calculator-form .buttons-container { /* Nuevo contenedor para botones */
+            display: flex;
+            gap: 10px;
+            grid-column: span 1; /* Por defecto, ocupa una columna */
+            flex-wrap: wrap; /* Permite que los botones se envuelvan en pantallas pequeñas */
+        }
+        .calculator-form button {
+            background-color: #009879;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s ease;
+            flex: 1; /* Para que los botones ocupen espacio equitativamente */
+            min-width: 120px; /* Ancho mínimo para cada botón */
+        }
+        .calculator-form button:hover {
+            background-color: #00796b;
+        }
+        .calculator-form button#shareBtn {
+            background-color: #3498db; /* Un color diferente para el botón de compartir */
+        }
+        .calculator-form button#shareBtn:hover {
+            background-color: #2980b9;
+        }
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e8f5e9;
+            border-radius: 8px;
+            border-left: 5px solid #4caf50;
+        }
+        .results h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .results p {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .results p strong {
+            color: #0056b3;
+        }
+        .results #resultadoCompuesto {
+            font-size: 1.5em;
+            color: #00796b;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 600px) {
+            .calculator-form {
+                grid-template-columns: 1fr 1fr;
+            }
+            .calculator-form .buttons-container {
+                grid-column: span 2; /* Los botones ocupan ambas columnas en pantallas grandes */
+                justify-content: center; /* Centra los botones horizontalmente */
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        
+        <nav>
+            <ul>
+                <li><a href="../../index.html">Inicio</a></li>
+                <li><a href="../inversiones.html">Inversiones</a></li>
+                <li><a href="../presupuestos.html">Presupuestos</a></li>
+                <li><a href="../Calculadoras.html">Calculadora</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Calculadora de Interés Compuesto</h1>
+
+        <div class="calculator-form">
+            <div>
+                <label for="capitalInicial">Capital Inicial ($):</label>
+                <input type="number" id="capitalInicial" value="0" min="0">
+            </div>
+            <div>
+                <label for="aportacionAnual">Aportación Anual Adicional ($):</label>
+                <input type="number" id="aportacionAnual" value="0" min="0">
+            </div>
+            <div>
+                <label for="tasaInteres">Tasa de Interés Anual (%):</label>
+                <input type="number" id="tasaInteres" value="0" min="0" step="0.1">
+            </div>
+            <div>
+                <label for="periodos">Años de Inversión:</label>
+                <input type="number" id="periodos" value="0" min="1">
+            </div>
+            <div class="buttons-container">
+                <button onclick="calcularInteresCompuesto()">Calcular</button>
+                <button id="shareBtn">Compartir Resultados</button>
+            </div>
+        </div>
+<a href="https://wise.com/es/currency-converter/usd-to-eur-rate?amount=1">Convertir dolares a otra monedas</a>
+        <div class="results">
+            <h3>Resultados:</h3>
+            <p>Con un capital inicial de <strong>$<span id="resCapitalInicial">1000</span></strong>, aportaciones anuales de <strong>$<span id="resAportacionAnual">100</span></strong>, una tasa de interés del <strong><span id="resTasaInteres">5</span>%</strong> durante <strong><span id="resPeriodos">10</span></strong> años, tu inversión crecerá a:</p>
+            <p id="resultadoCompuesto">$0.00</p>
+            <p>El monto final será: <span id="montoFinal">US$0.00</span></p>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Gestor Finanzas Personales. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        // Función principal para calcular el interés compuesto
+        function calcularInteresCompuesto() {
+            const capitalInicial = parseFloat(document.getElementById('capitalInicial').value);
+            const aportacionAnual = parseFloat(document.getElementById('aportacionAnual').value);
+            const tasaInteres = parseFloat(document.getElementById('tasaInteres').value) / 100;
+            const periodos = parseInt(document.getElementById('periodos').value);
+
+            // Validación básica
+            if (isNaN(capitalInicial) || isNaN(aportacionAnual) || isNaN(tasaInteres) || isNaN(periodos) || capitalInicial < 0 || aportacionAnual < 0 || tasaInteres < 0 || periodos < 1) {
+                // No mostramos alert aquí si viene de la URL y es inválido, para no interrumpir
+                // Podrías poner valores predeterminados o limpiar los campos si prefieres
+                console.error("Valores de entrada inválidos para el cálculo.");
+                return; // Detener la función si los valores son inválidos
+            }
+
+            let valorFuturo = capitalInicial;
+            for (let i = 0; i < periodos; i++) {
+                valorFuturo = valorFuturo * (1 + tasaInteres) + aportacionAnual;
+            }
+
+            document.getElementById('resCapitalInicial').innerText = capitalInicial.toFixed(2);
+            document.getElementById('resAportacionAnual').innerText = aportacionAnual.toFixed(2);
+            document.getElementById('resTasaInteres').innerText = (tasaInteres * 100).toFixed(1);
+            document.getElementById('resPeriodos').innerText = periodos;
+            document.getElementById('resultadoCompuesto').innerText = `$${valorFuturo.toFixed(2)}`;
+        }
+
+        // Función para leer parámetros de la URL y rellenar los inputs
+        function loadParametersFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const capital = urlParams.get('capital');
+            const aportacion = urlParams.get('aportacion');
+            const tasa = urlParams.get('tasa');
+            const anos = urlParams.get('anos');
+
+            // Solo si los parámetros de la URL tienen valores válidos, los usamos
+            if (capital && !isNaN(parseFloat(capital)) && parseFloat(capital) >= 0) {
+                document.getElementById('capitalInicial').value = capital;
+            }
+            if (aportacion && !isNaN(parseFloat(aportacion)) && parseFloat(aportacion) >= 0) {
+                document.getElementById('aportacionAnual').value = aportacion;
+            }
+            if (tasa && !isNaN(parseFloat(tasa)) && parseFloat(tasa) >= 0) {
+                document.getElementById('tasaInteres').value = tasa;
+            }
+            if (anos && !isNaN(parseInt(anos)) && parseInt(anos) >= 1) {
+                document.getElementById('periodos').value = anos;
+            }
+        }
+
+        // Función auxiliar para copiar texto al portapapeles
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('¡Enlace copiado al portapapeles!');
+            }).catch(err => {
+                console.error('Error al copiar al portapapeles:', err);
+                alert('No se pudo copiar el enlace automáticamente. Por favor, cópialo manualmente: ' + text);
+            });
+        }
+
+        // Event listener para el botón de compartir
+        document.getElementById('shareBtn').addEventListener('click', () => {
+            const capitalInicial = document.getElementById('capitalInicial').value;
+            const aportacionAnual = document.getElementById('aportacionAnual').value;
+            const tasaInteres = document.getElementById('tasaInteres').value;
+            const periodos = document.getElementById('periodos').value;
+
+            // Asegurarse de que los valores sean válidos antes de generar la URL
+            if (isNaN(parseFloat(capitalInicial)) || isNaN(parseFloat(aportacionAnual)) || isNaN(parseFloat(tasaInteres)) || isNaN(parseInt(periodos))) {
+                alert("Por favor, rellena todos los campos con valores válidos antes de compartir.");
+                return;
+            }
+
+            // Construir la URL con los parámetros actuales
+            // Usamos window.location.origin + window.location.pathname para obtener la URL base de la página actual
+            const baseUrl = window.location.origin + window.location.pathname;
+            const shareUrl = `${baseUrl}?capital=${capitalInicial}&aportacion=${aportacionAnual}&tasa=${tasaInteres}&anos=${periodos}`;
+
+            const shareText = `¡He calculado mis ahorros! Con un capital inicial de $${capitalInicial}, aportaciones de $${aportacionAnual} al año, una tasa del ${tasaInteres}% durante ${periodos} años, mi inversión crecerá a ${document.getElementById('resultadoCompuesto').innerText}. ¡Calcula el tuyo aquí!`;
+
+            // Usar la Web Share API si está disponible
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Mi Calculadora de Interés Compuesto',
+                    text: shareText,
+                    url: shareUrl
+                }).then(() => {
+                    console.log('Contenido compartido con éxito');
+                }).catch((error) => {
+                    // Si el usuario cancela o hay un error, ofrecer copiar al portapapeles
+                    if (error.name !== 'AbortError') { // AbortError significa que el usuario canceló
+                        console.error('Error al compartir:', error);
+                        alert('No se pudo compartir automáticamente. El enlace se ha copiado al portapapeles.');
+                        copyToClipboard(shareUrl);
+                    }
+                });
+            } else {
+                // Fallback para navegadores que no soportan la Web Share API
+                alert('Tu navegador no soporta la función de compartir nativa. El enlace se ha copiado al portapapeles.');
+                copyToClipboard(shareUrl);
+            }
+        });
+
+        // Ejecutar al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            loadParametersFromUrl(); // Primero intenta cargar de la URL
+            calcularInteresCompuesto(); // Luego calcula con esos valores (o los predeterminados si no hay URL)
+        });
+    </script>
+</body>
+</html>

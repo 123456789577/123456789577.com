@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor Finanzas Personales - Presupuestos</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* Estilos específicos para la página de presupuestos */
+        main {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 20px auto;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 0.9em;
+            min-width: 400px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+            background-color: #fff;
+        }
+        th, td {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+            vertical-align: middle; /* Alinea el texto en el medio */
+        }
+        thead tr {
+            background-color: #009879;
+            color: #ffffff;
+            text-align: left;
+        }
+        tbody tr:nth-of-type(even) {
+            background-color: #f9f9f9;
+        }
+        tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+        tbody tr:last-of-type {
+            border-bottom: 2px solid #009879;
+        }
+        /* Estilos para totales y saldos */
+        .category-total, .final-balance {
+            font-weight: bold;
+            background-color: #e0f2f1; /* Un color suave para destacar */
+            color: #00796b;
+        }
+        .final-balance {
+            background-color: #c8e6c9; /* Otro color para el balance final */
+            color: #2e7d32;
+            font-size: 1.1em;
+        }
+        .section-header {
+            background-color: #607d8b; /* Color para encabezados de sección */
+            color: #ffffff;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.1em;
+            padding: 15px;
+        }
+        .notes-section {
+            margin-top: 40px;
+            background-color: #e8f5e9;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .notes-section h2 {
+            color: #388e3c;
+            margin-bottom: 15px;
+        }
+        .notes-section ul {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+        .notes-section li {
+            margin-bottom: 8px;
+        }
+        /* Estilo para los campos editables */
+        .editable {
+            min-width: 80px; /* Asegura un ancho mínimo para editar */
+            display: inline-block; /* Permite que el span tenga ancho */
+            border-bottom: 1px dashed #ccc; /* Guía visual para editables */
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        .editable:hover {
+            background-color: #e6ffe6; /* Fondo suave al pasar el ratón */
+        }
+        .editable:focus {
+            outline: none;
+            border-bottom: 1px solid #009879;
+            background-color: #fff;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            thead tr {
+                position: absolute;
+                top: -9999px;
+                left: -9999px;
+            }
+            tr {
+                border: 1px solid #ccc;
+                margin-bottom: 10px;
+                display: flex;
+                flex-wrap: wrap;
+            }
+            td {
+                border: none;
+                border-bottom: 1px solid #eee;
+                position: relative;
+                padding-left: 50%;
+                width: 100%;
+                text-align: right;
+            }
+            td:before {
+                position: absolute;
+                top: 6px;
+                left: 6px;
+                width: 45%;
+                padding-right: 10px;
+                white-space: nowrap;
+                content: attr(data-label); /* Usa el atributo data-label para mostrar el encabezado */
+                font-weight: bold;
+                text-align: left;
+            }
+            .section-header, .category-total, .final-balance {
+                text-align: center;
+                display: block;
+                width: 100%;
+                padding-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="imagenes/logo.jpg"Logo Gestor Finanzas Personales" class="header-logo"> <!-- Ajusta la ruta de la imagen si es necesario -->
+        <nav>
+            <ul>
+                <li><a href="../index.html">Inicio</a></li>
+                <li><a href="inversiones.html">Inversiones</a></li>
+                <li><a href="presupuestos.html">Presupuestos</a></li>
+                <li><a href="Calculadoras.html">Calculadora</a></li>
+                <li><a href="pages/Compartir_Pagina.html">Compartir Pagina</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Mi Presupuesto Personal Mensual</h1>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Categoría</th>
+                    <th class="text-right">Estimado</th>
+                    <th class="text-right">Real</th>
+                    <th class="text-right">Diferencia</th>
+                    <th>Notas</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- INGRESOS -->
+                <tr>
+                    <td colspan="5" class="section-header">INGRESOS</td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Salario Neto</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="ingresos" data-type="estimado">2500.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="ingresos" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Otros Ingresos (freelance, etc.)</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="ingresos" data-type="estimado">200.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="ingresos" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr class="category-total">
+                    <td data-label="Categoría">TOTAL INGRESOS</td>
+                    <td data-label="Estimado" class="text-right">$ <span id="total-ingresos-estimado">0.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span id="total-ingresos-real">0.00</span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span id="total-ingresos-diff">0.00</span></td>
+                    <td></td>
+                </tr>
+
+                <!-- GASTOS FIJOS -->
+                <tr>
+                    <td colspan="5" class="section-header">GASTOS FIJOS</td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Alquiler/Hipoteca</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-fijos" data-type="estimado">800.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-fijos" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Préstamos (coche, personal, estudiantil)</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-fijos" data-type="estimado">300.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-fijos" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Seguros (salud, coche, hogar)</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-fijos" data-type="estimado">150.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-fijos" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Servicios (luz, agua, gas)</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-fijos" data-type="estimado">120.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-fijos" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Internet/Teléfono</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-fijos" data-type="estimado">70.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-fijos" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Suscripciones (streaming, gimnasio)</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-fijos" data-type="estimado">50.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-fijos" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr class="category-total">
+                    <td data-label="Categoría">TOTAL GASTOS FIJOS</td>
+                    <td data-label="Estimado" class="text-right">$ <span id="total-gastos-fijos-estimado">0.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span id="total-gastos-fijos-real">0.00</span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span id="total-gastos-fijos-diff">0.00</span></td>
+                    <td></td>
+                </tr>
+
+                <!-- GASTOS VARIABLES -->
+                <tr>
+                    <td colspan="5" class="section-header">GASTOS VARIABLES</td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Alimentación (supermercado)</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="estimado">400.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Comer fuera/Cafeterías</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="estimado">150.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Transporte (gasolina, transporte público)</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="estimado">100.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Ocio/Entretenimiento</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="estimado">100.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Ropa/Cuidado Personal</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="estimado">80.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Salud (medicamentos, citas médicas)</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="estimado">50.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Educación/Desarrollo Personal</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="estimado">30.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Otros (regalos, imprevistos)</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="estimado">70.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="gastos-variables" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr class="category-total">
+                    <td data-label="Categoría">TOTAL GASTOS VARIABLES</td>
+                    <td data-label="Estimado" class="text-right">$ <span id="total-gastos-variables-estimado">0.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span id="total-gastos-variables-real">0.00</span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span id="total-gastos-variables-diff">0.00</span></td>
+                    <td></td>
+                </tr>
+
+                <!-- AHORRO/INVERSIÓN -->
+                <tr>
+                    <td colspan="5" class="section-header">AHORRO / INVERSIÓN</td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Fondo de Emergencia</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="ahorro" data-type="estimado">100.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="ahorro" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Ahorro para metas (vacaciones, casa)</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="ahorro" data-type="estimado">80.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="ahorro" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr>
+                    <td data-label="Categoría">Inversiones</td>
+                    <td data-label="Estimado" class="text-right">$ <span class="editable" data-category="ahorro" data-type="estimado">50.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span class="editable" data-category="ahorro" data-type="real"></span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span class="diff"></span></td>
+                    <td data-label="Notas"><span class="editable" contenteditable="true"></span></td>
+                </tr>
+                <tr class="category-total">
+                    <td data-label="Categoría">TOTAL AHORRO / INVERSIÓN</td>
+                    <td data-label="Estimado" class="text-right">$ <span id="total-ahorro-estimado">0.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span id="total-ahorro-real">0.00</span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span id="total-ahorro-diff">0.00</span></td>
+                    <td></td>
+                </tr>
+
+                <!-- BALANCE FINAL -->
+                <tr class="final-balance">
+                    <td data-label="Categoría">BALANCE FINAL (Ingresos - Gastos - Ahorro)</td>
+                    <td data-label="Estimado" class="text-right">$ <span id="balance-final-estimado">0.00</span></td>
+                    <td data-label="Real" class="text-right">$ <span id="balance-final-real">0.00</span></td>
+                    <td data-label="Diferencia" class="text-right">$ <span id="balance-final-diff">0.00</span></td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="notes-section">
+            <h2>Cómo Usar este Presupuesto Interactivo:</h2>
+            <ul>
+                <li>**Edita en vivo:** Haz clic en cualquier número de "Estimado" o "Real" para editarlo directamente. Presiona Enter o haz clic fuera para guardar los cambios.</li>
+                <li>**Cálculos automáticos:** Los totales por categoría y el balance final se actualizarán automáticamente a medida que edites los valores.</li>
+                <li>**Diferencia:** La columna "Diferencia" te muestra cuánto te desviaste del estimado (positivo = gastaste menos/ingresaste más; negativo = gastaste más/ingresaste menos).</li>
+                <li>**Personaliza:** Puedes editar las notas y, si conoces HTML, añadir o eliminar filas para tus propias categorías.</li>
+            </ul>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Gestor Finanzas Personales. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const editableSpans = document.querySelectorAll('.editable');
+
+            // Función para parsear un valor numérico de un span
+            function parseValue(span) {
+                const value = parseFloat(span.innerText.replace(/[^0-9.-]+/g, "")) || 0;
+                return isNaN(value) ? 0 : value;
+            }
+
+            // Función para actualizar los cálculos de una fila individual
+            function updateRowCalculations(row) {
+                const estimadoSpan = row.querySelector('[data-type="estimado"]');
+                const realSpan = row.querySelector('[data-type="real"]');
+                const diffSpan = row.querySelector('.diff');
+
+                if (estimadoSpan && realSpan && diffSpan) {
+                    const estimado = parseValue(estimadoSpan);
+                    const real = parseValue(realSpan);
+                    const diff = (estimado - real).toFixed(2);
+                    diffSpan.innerText = diff;
+
+                    // Cambiar color de la diferencia
+                    if (parseFloat(diff) > 0) {
+                        diffSpan.style.color = 'green';
+                    } else if (parseFloat(diff) < 0) {
+                        diffSpan.style.color = 'red';
+                    } else {
+                        diffSpan.style.color = '#333';
+                    }
+                }
+            }
+
+            // Función para actualizar los totales de una sección (ej. Ingresos, Gastos Fijos)
+            function updateSectionTotals(category) {
+                let totalEstimado = 0;
+                let totalReal = 0;
+
+                document.querySelectorAll(`[data-category="${category}"][data-type="estimado"]`).forEach(span => {
+                    totalEstimado += parseValue(span);
+                });
+
+                document.querySelectorAll(`[data-category="${category}"][data-type="real"]`).forEach(span => {
+                    totalReal += parseValue(span);
+                });
+
+                const totalEstimadoSpan = document.getElementById(`total-${category}-estimado`);
+                const totalRealSpan = document.getElementById(`total-${category}-real`);
+                const totalDiffSpan = document.getElementById(`total-${category}-diff`);
+
+                if (totalEstimadoSpan) totalEstimadoSpan.innerText = totalEstimado.toFixed(2);
+                if (totalRealSpan) totalRealSpan.innerText = totalReal.toFixed(2);
+                if (totalDiffSpan) {
+                    const diff = (totalEstimado - totalReal).toFixed(2);
+                    totalDiffSpan.innerText = diff;
+
+                    if (parseFloat(diff) > 0) {
+                        totalDiffSpan.style.color = 'green';
+                    } else if (parseFloat(diff) < 0) {
+                        totalDiffSpan.style.color = 'red';
+                    } else {
+                        totalDiffSpan.style.color = '#333';
+                    }
+                }
+                updateFinalBalance(); // Actualizar el balance final después de cada sección
+            }
+
+            // Función para actualizar el balance final
+            function updateFinalBalance() {
+                const totalIngresosEstimado = parseValue(document.getElementById('total-ingresos-estimado'));
+                const totalGastosFijosEstimado = parseValue(document.getElementById('total-gastos-fijos-estimado'));
+                const totalGastosVariablesEstimado = parseValue(document.getElementById('total-gastos-variables-estimado'));
+                const totalAhorroEstimado = parseValue(document.getElementById('total-ahorro-estimado'));
+
+                const balanceEstimado = (totalIngresosEstimado - (totalGastosFijosEstimado + totalGastosVariablesEstimado + totalAhorroEstimado)).toFixed(2);
+                document.getElementById('balance-final-estimado').innerText = balanceEstimado;
+
+                const totalIngresosReal = parseValue(document.getElementById('total-ingresos-real'));
+                const totalGastosFijosReal = parseValue(document.getElementById('total-gastos-fijos-real'));
+                const totalGastosVariablesReal = parseValue(document.getElementById('total-gastos-variables-real'));
+                const totalAhorroReal = parseValue(document.getElementById('total-ahorro-real'));
+
+                const balanceReal = (totalIngresosReal - (totalGastosFijosReal + totalGastosVariablesReal + totalAhorroReal)).toFixed(2);
+                document.getElementById('balance-final-real').innerText = balanceReal;
+
+                const balanceDiff = (parseFloat(balanceEstimado) - parseFloat(balanceReal)).toFixed(2);
+                const balanceDiffSpan = document.getElementById('balance-final-diff');
+                balanceDiffSpan.innerText = balanceDiff;
+
+                if (parseFloat(balanceDiff) > 0) {
+                    balanceDiffSpan.style.color = 'green';
+                } else if (parseFloat(balanceDiff) < 0) {
+                    balanceDiffSpan.style.color = 'red';
+                } else {
+                    balanceDiffSpan.style.color = '#333';
+                }
+            }
+
+            // Inicializar todos los cálculos al cargar la página
+            function initializeCalculations() {
+                const categories = ['ingresos', 'gastos-fijos', 'gastos-variables', 'ahorro'];
+                categories.forEach(category => {
+                    document.querySelectorAll(`[data-category="${category}"]`).forEach(span => {
+                        updateRowCalculations(span.closest('tr'));
+                    });
+                    updateSectionTotals(category);
+                });
+                updateFinalBalance();
+            }
+
+            // Manejador de eventos para los spans editables
+            editableSpans.forEach(span => {
+                span.setAttribute('contenteditable', 'true'); // Asegura que sean editables
+                span.addEventListener('blur', function() {
+                    let value = parseValue(this);
+                    this.innerText = value.toFixed(2); // Formatear a dos decimales
+
+                    const row = this.closest('tr');
+                    updateRowCalculations(row); // Actualizar cálculos de la fila
+
+                    const category = this.dataset.category;
+                    if (category) {
+                        updateSectionTotals(category); // Actualizar totales de la sección
+                    }
+                });
+
+                // Permitir presionar Enter para guardar y salir de la edición
+                span.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault(); // Evita un salto de línea
+                        this.blur(); // Simula el evento blur para guardar
+                    }
+                });
+            });
+
+            // Ejecutar inicialización al cargar el DOM
+            initializeCalculations();
+        });
+    </script>
+</body>
+</html>

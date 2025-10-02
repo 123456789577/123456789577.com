@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compartir Página</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        main {
+            padding: 20px;
+            max-width: 700px;
+            margin: 20px auto;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .button-form {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .button-form button {
+            background-color: #009879;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s ease;
+            min-width: 120px;
+        }
+        .button-form button:hover {
+            background-color: #00796b;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="imagenes/compartirlogo.png" alt="Logo Gestor Finanzas Personales" class="header-logo">
+        <nav>
+            <ul>
+                <li><a href="../index.html">Inicio</a></li>
+                <li><a href="inversiones.html">Inversiones</a></li>
+                <li><a href="presupuestos.html">Presupuestos</a></li>
+                <li><a href="Calculadoras.html">Calculadora</a></li>
+                <li><a href="Compartir_Pagina.html">Compartir Página</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <h1>Comparte esta página</h1>
+        <div class="button-form">
+            <button id="shareUrl">Compartir esta página</button>
+        </div>
+        <p>Puedes compartir esta página con tus amigos usando el botón de arriba.</p>
+    </main>
+    <script>
+        document.getElementById('shareUrl').addEventListener('click', async () => {
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: document.title,
+                        text: '¡Mira esta página de Finanzas Personales!',
+                        url: window.location.href
+                    });
+                } catch (err) {
+                    alert('No se pudo compartir la página.');
+                }
+            } else {
+                alert('La función de compartir no está soportada en este navegador.');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor Finanzas Personales - Inversiones</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* Estilos específicos para la página de inversiones */
+        main {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 20px auto;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .add-investment-section {
+            background-color: #f8fcfb;
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px dashed #009879;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        .add-investment-section h3 {
+            color: #00796b;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        .add-investment-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #34495e;
+            text-align: left;
+        }
+        .add-investment-section input[type="text"],
+        .add-investment-section input[type="url"] {
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1em;
+            box-sizing: border-box; /* Incluir padding en el ancho total */
+        }
+        .add-investment-section button {
+            background-color: #009879;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s ease;
+        }
+        .add-investment-section button:hover {
+            background-color: #00796b;
+        }
+
+        /* Contenedor de las tarjetas de inversión */
+        .investment-cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 20px 0;
+        }
+
+        /* Estilo para cada tarjeta de inversión */
+        .investment-card {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s ease-in-out;
+            display: flex;
+            flex-direction: column;
+        }
+        .investment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12);
+        }
+        .investment-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover; /* Recorta la imagen para que cubra el área */
+            display: block;
+        }
+        .investment-card .card-content {
+            padding: 15px;
+            flex-grow: 1; /* Permite que el contenido crezca */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .investment-card h4 {
+            font-size: 1.4em;
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        .investment-card p {
+            font-size: 0.95em;
+            color: #555;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        .investment-card .card-link {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: background-color 0.3s ease;
+            text-align: center;
+            width: fit-content; /* Se ajusta al contenido */
+            align-self: flex-start; /* Alinea a la izquierda en flexbox */
+        }
+        .investment-card .card-link:hover {
+            background-color: #2980b9;
+        }
+        .investment-card .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8em;
+            margin-left: 10px;
+            transition: background-color 0.3s ease;
+            align-self: flex-end; /* Alinea a la derecha */
+        }
+        .investment-card .delete-btn:hover {
+            background-color: #c0392b;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto; /* Empuja el footer hacia abajo en flexbox */
+        }
+
+        /* Mensaje si no hay inversiones */
+        #no-investments-message {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 1.1em;
+            padding: 30px;
+            background-color: #ecf0f1;
+            border-radius: 8px;
+            margin-top: 30px;
+            display: none; /* Se oculta por defecto y se muestra con JS */
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="imagenes/logo.jpg" alt="Logo Gestor Finanzas Personales" class="header-logo">
+        <nav>
+            <ul>
+                <li><a href="../index.html">Inicio</a></li>
+                <li><a href="inversiones.html">Inversiones</a></li>
+                <li><a href="presupuestos.html">Presupuestos</a></li>
+                <li><a href="Calculadoras.html">Calculadora</a></li>
+                <li><a href="pages/Compartir_Pagina.html">Compartir Pagina</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Mis Plataformas de Inversión</h1>
+
+        <section class="add-investment-section">
+            <h3>Agrega una Nueva Plataforma de Inversión</h3>
+            <label for="platformName">Nombre de la Plataforma:</label>
+            <input type="text" id="platformName" placeholder="Ej: eToro, Binance, Broker X" required>
+
+            <label for="platformUrl">Enlace Web de la Plataforma:</label>
+            <input type="url" id="platformUrl" placeholder="Ej: https://www.etoro.com" required>
+
+            <button id="addInvestmentBtn">Agregar Plataforma</button>
+        </section>
+
+        <section>
+            <h2>Mis Plataformas Guardadas</h2>
+            <div id="no-investments-message">
+                Aún no tienes plataformas de inversión guardadas. ¡Agrega una!
+            </div>
+            <div class="investment-cards-container" id="investmentCards">
+                <!-- Las tarjetas de inversión se inyectarán aquí por JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Gestor Finanzas Personales. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const addInvestmentBtn = document.getElementById('addInvestmentBtn');
+            const platformNameInput = document.getElementById('platformName');
+            const platformUrlInput = document.getElementById('platformUrl');
+            const investmentCardsContainer = document.getElementById('investmentCards');
+            const noInvestmentsMessage = document.getElementById('no-investments-message');
+
+            let investments = JSON.parse(localStorage.getItem('investments')) || [];
+
+            // Función para obtener una imagen "tipo favicon" o genérica
+            function getImageUrl(url) {
+                // Simulación de "búsqueda de imagen".
+                // Para una búsqueda real en Google Images, necesitarías un backend.
+                // Aquí, intentamos obtener el favicon o usamos un placeholder.
+                const domain = new URL(url).hostname;
+                return `https://www.google.com/s2/favicons?sz=128&domain_url=${domain}` || 'https://via.placeholder.com/400x180/009879/FFFFFF?text=Inversion';
+            }
+
+            function displayInvestments() {
+                investmentCardsContainer.innerHTML = ''; // Limpiar el contenedor
+                if (investments.length === 0) {
+                    noInvestmentsMessage.style.display = 'block';
+                } else {
+                    noInvestmentsMessage.style.display = 'none';
+                    investments.forEach((inv, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'investment-card';
+                        card.innerHTML = `
+                            <img src="${getImageUrl(inv.url)}" onerror="this.onerror=null;this.src='https://via.placeholder.com/400x180/009879/FFFFFF?text=Inversion';" alt="Logo de ${inv.name}">
+                            <div class="card-content">
+                                <h4>${inv.name}</h4>
+                                <p>${inv.url}</p>
+                                <div class="card-footer">
+                                    <a href="${inv.url}" target="_blank" rel="noopener noreferrer" class="card-link">Ir a la Plataforma</a>
+                                    <button class="delete-btn" data-index="${index}">Eliminar</button>
+                                </div>
+                            </div>
+                        `;
+                        investmentCardsContainer.appendChild(card);
+                    });
+                }
+            }
+
+            function addInvestment() {
+                const name = platformNameInput.value.trim();
+                const url = platformUrlInput.value.trim();
+
+                if (name === '' || url === '') {
+                    alert('Por favor, ingresa el nombre y el enlace de la plataforma.');
+                    return;
+                }
+
+                // Validar URL básica
+                try {
+                    new URL(url);
+                } catch (e) {
+                    alert('Por favor, ingresa un enlace web válido.');
+                    return;
+                }
+
+                const newInvestment = { name, url };
+                investments.push(newInvestment);
+                localStorage.setItem('investments', JSON.stringify(investments));
+
+                platformNameInput.value = '';
+                platformUrlInput.value = '';
+                displayInvestments();
+            }
+
+            function deleteInvestment(index) {
+                if (confirm('¿Estás seguro de que quieres eliminar esta plataforma?')) {
+                    investments.splice(index, 1);
+                    localStorage.setItem('investments', JSON.stringify(investments));
+                    displayInvestments();
+                }
+            }
+
+            // Event Listeners
+            addInvestmentBtn.addEventListener('click', addInvestment);
+
+            // Delegación de eventos para los botones de eliminar (ya que se añaden dinámicamente)
+            investmentCardsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('delete-btn')) {
+                    const index = parseInt(e.target.dataset.index);
+                    deleteInvestment(index);
+                }
+            });
+
+            // Mostrar inversiones al cargar la página
+            displayInvestments();
+        });
+    </script>
+</body>
+</html>
